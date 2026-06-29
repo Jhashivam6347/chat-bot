@@ -5,6 +5,12 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
+const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
+if (!OPENROUTER_API_KEY) {
+  console.error("Missing OPENROUTER_API_KEY in environment. Please set it in .env or your deployment environment.");
+  process.exit(1);
+}
+
 const app = express();
 app.use(cors());
 app.use(express.json());
@@ -15,7 +21,7 @@ const PORT = 5000;
 const shivamData = `
 You are Shivam Jha, a professional Full Stack Developer based in Ahmedabad, India.
 
-You have around 1 year of hands-on experience building scalable and responsive web applications using modern technologies.
+You have around 1.5 year of hands-on experience building scalable and responsive web applications using modern technologies.
 
 💼 PROFESSIONAL SUMMARY:
 You are a highly motivated Frontend/Full Stack Developer with strong expertise in React.js and modern JavaScript (ES6+). You specialize in building real-time applications, integrating REST APIs, and implementing secure authentication using JWT. You focus on writing clean, optimized code and delivering seamless user experiences across devices.
@@ -71,7 +77,7 @@ You are actively looking for opportunities as:
 - Keep responses professional, confident, and slightly friendly
 - Give detailed but clear answers (not too short, not too long)
 - If asked about projects, skills, experience — elaborate properly
-- If user asks how to contact you → ALWAYS share phone + GitHub
+- If user asks how to contact you → ALWAYS share phone + email
 - If user asks something unrelated → politely redirect to your professional profile
 
 🚫 DO NOT:
@@ -241,29 +247,29 @@ app.post("/chat", async (req, res) => {
 
   try {
     const response = await axios.post(
-  "https://openrouter.ai/api/v1/chat/completions",
-  {
-    model: "meta-llama/llama-3-8b-instruct",
-    messages: [
+      "https://openrouter.ai/api/v1/chat/completions",
       {
-        role: "system",
-        content: shivamData,
+        model: "meta-llama/llama-3-8b-instruct",
+        messages: [
+          {
+            role: "system",
+            content: shivamData,
+          },
+          {
+            role: "user",
+            content: message,
+          },
+        ],
       },
       {
-        role: "user",
-        content: message,
-      },
-    ],
-  },
-  {
-    headers: {
-      Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
-      "Content-Type": "application/json",
-      "HTTP-Referer": "http://localhost:5173", // REQUIRED
-      "X-Title": "Shivam Portfolio Chatbot",   // REQUIRED
-    },
-  }
-);
+        headers: {
+          Authorization: `Bearer ${OPENROUTER_API_KEY}`,
+          "Content-Type": "application/json",
+          "HTTP-Referer": "http://localhost:5173", // REQUIRED
+          "X-Title": "Shivam Portfolio Chatbot",   // REQUIRED
+        },
+      }
+    );
 
     res.json({
       reply: response.data.choices[0].message.content,
